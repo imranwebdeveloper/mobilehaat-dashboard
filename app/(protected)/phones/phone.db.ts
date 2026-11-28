@@ -430,6 +430,7 @@ export const CPU_CORE_OPTIONS = [
   { label: "Hexa-core", value: "hexa-core" },
   { label: "Seven-core", value: "seven-core" },
   { label: "Octa-core", value: "octa-core" },
+  { label: "Nona-core", value: "nona-core" },
   { label: "Deca-core", value: "deca-core" },
 ]
 export const getExtraFieldLabel = (

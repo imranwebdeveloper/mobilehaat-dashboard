@@ -42,10 +42,12 @@ const TableHeader = () => {
               if (value === "all") {
                 setQuery({
                   status: undefined,
+                  page: 1,
                 })
               } else {
                 setQuery({
                   status: value,
+                  page: 1,
                 })
               }
             }}
@@ -70,10 +72,12 @@ const TableHeader = () => {
               if (value === "all") {
                 setQuery({
                   is_read: undefined,
+                  page: 1,
                 })
               } else {
                 setQuery({
                   is_read: value === "true",
+                  page: 1,
                 })
               }
             }}

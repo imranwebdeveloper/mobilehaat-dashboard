@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+import { format } from "date-fns"
 import { EllipsisVerticalIcon } from "lucide-react"
 
 import StatusBadge from "@/components/common/StatusBadge"
@@ -38,6 +39,7 @@ type UserRow = {
   status: string
   verified: boolean
   avatar: string
+  joined: string
 }
 
 const mapUsersToTable = (users: IUser[]): UserRow[] => {
@@ -49,6 +51,9 @@ const mapUsersToTable = (users: IUser[]): UserRow[] => {
     status: user.is_active ? "Active" : "Inactive",
     verified: user.is_verified,
     avatar: user.avatar?.url || "",
+    joined: user.createdAt
+      ? format(new Date(user.createdAt), "d MMM yyyy, h:mm a")
+      : "—",
   }))
 }
 
@@ -124,6 +129,16 @@ export const useUserTable = () => {
           ) : (
             <span className="text-red-500">❌ No</span>
           ),
+      },
+
+      {
+        accessorKey: "joined",
+        header: "Joined",
+        cell: ({ row }) => (
+          <span className="text-sm whitespace-nowrap text-muted-foreground">
+            {row.original.joined}
+          </span>
+        ),
       },
 
       {

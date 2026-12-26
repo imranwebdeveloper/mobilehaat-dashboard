@@ -210,7 +210,7 @@ const VerificationContent = ({
             <Button
               variant="outline"
               className="border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800"
-              onClick={() => handleSubmit(SellerVerificationStatus.REJECTED)}
+              onClick={() => setStatus(SellerVerificationStatus.REJECTED)}
               disabled={updateVerificationRes.isLoading}
             >
               <XCircleIcon className="mr-2 h-4 w-4" /> Reject
@@ -284,7 +284,11 @@ const VerificationContent = ({
         <Button
           className="flex-1"
           onClick={() => handleSubmit()}
-          disabled={updateVerificationRes.isLoading}
+          disabled={
+            updateVerificationRes.isLoading ||
+            // The seller gets this reason by email and on the site.
+            (status === SellerVerificationStatus.REJECTED && !reason.trim())
+          }
           size="lg"
         >
           {updateVerificationRes.isLoading ? "Updating..." : "Update"}

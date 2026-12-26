@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Bell, Check, CheckCheck, X } from "lucide-react"
 import {
   useGetUnreadCountQuery,
@@ -10,6 +11,7 @@ import {
 } from "@/hooks/notificationApi"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import type { Notification } from "@/store/global.type"
 import { formatDistanceToNow } from "date-fns"
 
 const typeStyles = {
@@ -26,12 +28,24 @@ const typeIcons = {
   error: "bg-red-500",
 }
 
+// New users and seller applications show up without a page reload.
+const POLL_MS = 60_000
+
+/** Dashboard path of the record this notification is about, if any. */
+function getLink({ metadata }: Notification): string | null {
+  const link = metadata?.link
+  return typeof link === "string" && /^\/(?!\/)/.test(link) ? link : null
+}
+
 export function NotificationBell() {
+  const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
-  const { data: unreadData } = useGetUnreadCountQuery()
+  const { data: unreadData } = useGetUnreadCountQuery(undefined, {
+    pollingInterval: POLL_MS,
+  })
   const { data: notifications, isLoading } = useGetNotificationsQuery(
     { limit: 10 },
-    { skip: !isOpen }
+    { skip: !isOpen, refetchOnMountOrArgChange: true }
   )
   const [markRead] = useMarkNotificationReadMutation()
   const [markAllRead] = useMarkAllNotificationsReadMutation()
@@ -45,6 +59,14 @@ export function NotificationBell() {
     } catch (error) {
       console.error("Failed to mark as read:", error)
     }
+  }
+
+  const handleOpen = (notification: Notification, isRead: boolean) => {
+    if (!isRead) void markRead(notification._id)
+    const link = getLink(notification)
+    if (!link) return
+    setIsOpen(false)
+    router.push(link)
   }
 
   const handleMarkAllRead = async () => {
@@ -121,9 +143,10 @@ export function NotificationBell() {
                         className={cn(
                           "relative border-l-4 p-4 transition-colors hover:bg-muted/50",
                           typeStyles[notification.type],
-                          !isRead && "bg-muted/30"
+                          !isRead && "bg-muted/30",
+                          getLink(notification) && "cursor-pointer"
                         )}
-                        onClick={() => !isRead && markRead(notification._id)}
+                        onClick={() => handleOpen(notification, isRead)}
                       >
                         <div className="flex items-start gap-3">
                           <div

@@ -33,23 +33,39 @@ type OfferRow = {
   id: string
   sellerName: string
   phoneTitle: string
+  phoneSlug?: string
   variant: string
   price: number
+  marketPrice?: number
   stock: number
   status: string
   expiresAt: string | null
   createdAt: string
 }
 
+const SITE_URL = process.env.NEXT_PUBLIC_FRONTEND_URL ?? "http://localhost:3001"
+
+const formatStorage = (gb: number) =>
+  gb >= 1024 ? `${gb / 1024}TB` : `${gb}GB`
+
+/** Columns that only make sense in the list of all sellers. */
+const ALL_SELLERS_COLUMNS = ["select", "sellerName", "expiresAt"]
+
 const mapOffersToTable = (offers: ISellerOffer[]): OfferRow[] => {
   return offers.map((offer) => ({
     id: offer._id,
     sellerName: offer.seller_id?.store_name || "—",
-    phoneTitle: offer.phone_id?.title || "—",
+    phoneTitle: offer.phone_id?.title || "Deleted phone",
+    phoneSlug: offer.phone_id?.slug,
     variant: offer.variant_id
-      ? `${offer.variant_id.ram}GB / ${offer.variant_id.storage}GB`
+      ? `${offer.variant_id.ram}GB / ${formatStorage(offer.variant_id.storage)}`
       : "—",
     price: offer.price,
+    // The API stores 0 for "no price".
+    marketPrice:
+      offer.variant_id?.unofficial_price ||
+      offer.variant_id?.official_price ||
+      undefined,
     stock: offer.stock,
     status: offer.status,
     expiresAt: offer.expiresAt,
@@ -57,7 +73,8 @@ const mapOffersToTable = (offers: ISellerOffer[]): OfferRow[] => {
   }))
 }
 
-export const useSellerOfferTable = () => {
+/** With `sellerId`: the offers of that seller only. */
+export const useSellerOfferTable = (sellerId?: string) => {
   const { query } = useQueryContext()
   const { setAction } = useModalContext()
   const { hasPermission } = usePermission()
@@ -65,6 +82,7 @@ export const useSellerOfferTable = () => {
   const { data, isLoading, isError } =
     sellerOfferApi.useGetAllSellerOffersQuery({
       ...query,
+      ...(sellerId && { seller_id: sellerId }),
     })
 
   const tableData = useMemo(
@@ -103,7 +121,20 @@ export const useSellerOfferTable = () => {
         accessorKey: "phoneTitle",
         header: "Phone",
         cell: ({ row }) => (
-          <div className="text-sm font-medium">{row.original.phoneTitle}</div>
+          <div className="text-sm font-medium">
+            {row.original.phoneSlug ? (
+              <a
+                href={`${SITE_URL}/mobiles/${row.original.phoneSlug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-primary hover:underline"
+              >
+                {row.original.phoneTitle}
+              </a>
+            ) : (
+              row.original.phoneTitle
+            )}
+          </div>
         ),
       },
       {
@@ -125,12 +156,23 @@ export const useSellerOfferTable = () => {
         ),
       },
       {
+        accessorKey: "marketPrice",
+        header: "Market price",
+        cell: ({ row }) => (
+          <div className="text-sm text-muted-foreground">
+            {row.original.marketPrice
+              ? formatBDT(row.original.marketPrice)
+              : "—"}
+          </div>
+        ),
+      },
+      {
         accessorKey: "stock",
         header: "Stock",
         cell: ({ row }) => (
           <div className="text-sm">
             {row.original.stock === 0 ? (
-              <span className="text-amber-600 font-medium">Out of stock</span>
+              <span className="font-medium text-amber-600">Out of stock</span>
             ) : (
               row.original.stock
             )}
@@ -230,9 +272,25 @@ export const useSellerOfferTable = () => {
     [setAction, hasPermission]
   )
 
+  const visibleColumns = useMemo(
+    () =>
+      sellerId
+        ? columns.filter(
+            (column) =>
+              !ALL_SELLERS_COLUMNS.includes(
+                String(
+                  column.id ??
+                    ("accessorKey" in column ? column.accessorKey : "")
+                )
+              )
+          )
+        : columns,
+    [columns, sellerId]
+  )
+
   const table = useReactTable({
     data: tableData,
-    columns,
+    columns: visibleColumns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
     enableRowSelection: true,
@@ -240,7 +298,7 @@ export const useSellerOfferTable = () => {
 
   return {
     table,
-    columns,
+    columns: visibleColumns,
     tableData,
     paginate: data?.paginate,
     isLoading,

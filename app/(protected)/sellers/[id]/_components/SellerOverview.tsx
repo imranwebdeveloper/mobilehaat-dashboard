@@ -88,7 +88,11 @@ export function SellerOverview({
           <Panel title="Documents">
             {documents ?? <Empty>The seller sent no documents.</Empty>}
           </Panel>
-          <OffersPanel offers={offers} total={offerTotal} />
+          <OffersPanel
+            sellerId={seller._id}
+            offers={offers}
+            total={offerTotal}
+          />
         </div>
         <div className="grid min-w-0 gap-5">
           <PlanPanel subscriptions={subscriptions} />
@@ -370,9 +374,11 @@ function ContactItem({
 }
 
 function OffersPanel({
+  sellerId,
   offers,
   total,
 }: {
+  sellerId: string
   offers: ISellerOffer[]
   total: number
 }) {
@@ -380,8 +386,10 @@ function OffersPanel({
     <Panel
       title={total ? `Phone offers (${total})` : "Phone offers"}
       action={
-        total > VISIBLE_ROWS ? (
-          <TextLink href="/seller-offers">All offers</TextLink>
+        total ? (
+          <TextLink href={`/sellers/${sellerId}/offers`}>
+            See all in a table
+          </TextLink>
         ) : undefined
       }
     >

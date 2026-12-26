@@ -18,9 +18,9 @@ import { DisplayTableNoDataFound } from "@/components/common/DisplayTableNoDataF
 import { CustomPagination } from "@/components/CustomPagination"
 import { useSellerOfferTable } from "./useSellerOfferTable"
 
-const SellerOfferTable = () => {
+const SellerOfferTable = ({ sellerId }: { sellerId?: string }) => {
   const { table, columns, tableData, paginate, isLoading, isError } =
-    useSellerOfferTable()
+    useSellerOfferTable(sellerId)
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">

@@ -513,10 +513,10 @@ function VisibilityPanel({ settings }: { settings: ISeller["settings"] }) {
   const items = [
     { label: "Shop page", shown: settings?.is_store_active ?? true },
     { label: "Address", shown: settings?.show_address ?? true },
-    { label: "Phone", shown: settings?.show_phone ?? true },
-    { label: "WhatsApp", shown: settings?.show_whatsapp ?? true },
+    { label: "Phone", shown: settings?.show_phone ?? false },
+    { label: "WhatsApp", shown: settings?.show_whatsapp ?? false },
     { label: "Email", shown: settings?.show_email ?? false },
-    { label: "Out of stock", shown: settings?.show_out_of_stock ?? true },
+    { label: "Out of stock", shown: settings?.show_out_of_stock ?? false },
   ]
 
   return (

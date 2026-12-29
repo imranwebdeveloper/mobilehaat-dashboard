@@ -1,12 +1,12 @@
 "use client"
 
 import Image from "next/image"
-import { useGetMediaByIdQuery } from "@/app/(protected)/media/media.api"
-import { IMedia } from "@/app/(protected)/media/media.type"
+import { useGetUserMediaByIdQuery } from "@/app/(protected)/user-media/user-media.api"
 import { FileIcon } from "lucide-react"
 import Link from "next/link"
 
-/* Single attachment — renders its own query */
+/* Single attachment — renders its own query. Seller files are user media
+   (/admin/user-media), not the CMS library (/media). */
 export const AttachmentPreview = ({
   id,
   className,
@@ -14,7 +14,7 @@ export const AttachmentPreview = ({
   id: string
   className?: string
 }) => {
-  const { data, isLoading } = useGetMediaByIdQuery(id)
+  const { data, isLoading } = useGetUserMediaByIdQuery(id)
 
   if (isLoading) {
     return (
@@ -25,7 +25,16 @@ export const AttachmentPreview = ({
   }
 
   const media = data?.data
-  if (!media) return null
+  if (!media) {
+    return (
+      <div
+        className={`flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-center text-xs text-muted-foreground ${className ?? ""}`}
+      >
+        <FileIcon className="h-6 w-6" />
+        File could not be loaded
+      </div>
+    )
+  }
 
   return (
     <Link

@@ -31,6 +31,7 @@ import {
   Store,
   Activity,
   Gauge,
+  PackageSearch,
 } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { useSiteSetting } from "@/hooks/useSiteSetting"
@@ -120,6 +121,12 @@ const navGroups: {
         url: "/sellers",
         icon: <Store />,
         permission: Permissions.SELLER_READ,
+      },
+      {
+        title: "Upcoming on Sale",
+        url: "/upcoming-offers",
+        icon: <PackageSearch />,
+        permission: Permissions.SELLER_OFFER_READ,
       },
       {
         title: "Plans",

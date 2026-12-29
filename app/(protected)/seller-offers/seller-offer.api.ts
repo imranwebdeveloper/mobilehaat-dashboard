@@ -1,6 +1,6 @@
 import { ApiResponse, CommonQuery } from "@/store/global.type"
 import { configApi } from "@/config/reduxApiConfig"
-import { ISellerOffer } from "./seller-offer.type"
+import { ISellerOffer, IUpcomingPhoneOffers } from "./seller-offer.type"
 
 export const sellerOfferApi = configApi.injectEndpoints({
   endpoints: (build) => ({
@@ -13,6 +13,15 @@ export const sellerOfferApi = configApi.injectEndpoints({
         params,
       }),
       providesTags: ["SellerOffer"],
+    }),
+
+    getUpcomingPhoneOffers: build.query<
+      ApiResponse<IUpcomingPhoneOffers[]>,
+      void
+    >({
+      query: () => ({ url: `/admin/seller-offers/upcoming-phones` }),
+      // "Phone": a phone made available leaves this list.
+      providesTags: ["SellerOffer", "Phone"],
     }),
 
     getSellerOfferById: build.query<ApiResponse<ISellerOffer>, string>({
@@ -46,6 +55,7 @@ export const sellerOfferApi = configApi.injectEndpoints({
 
 export const {
   useGetAllSellerOffersQuery,
+  useGetUpcomingPhoneOffersQuery,
   useGetSellerOfferByIdQuery,
   useUpdateSellerOfferStatusMutation,
   useDeleteSellerOfferMutation,

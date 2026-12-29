@@ -46,6 +46,7 @@ const routeTitles: Record<string, string> = {
   "/authors": "Authors",
   "/post-comments": "Post Comments",
   "/media": "Media",
+  "/upcoming-offers": "Upcoming on Sale",
   "/users": "Users",
   "/newsletter": "Newsletter",
   "/contacts": "Contacts",

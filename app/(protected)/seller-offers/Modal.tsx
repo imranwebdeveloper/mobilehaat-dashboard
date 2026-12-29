@@ -34,7 +34,7 @@ const confirmationConfig: Record<
   pause: {
     title: "Pause offer?",
     description:
-      "This offer will be hidden from buyers. The seller can reactivate it later.",
+      "This offer will be hidden from buyers. The seller cannot turn it on again, only an admin can.",
     actionLabel: "Pause",
     destructive: false,
   },
@@ -48,17 +48,14 @@ const confirmationConfig: Record<
 }
 
 const Modal = () => {
-  const [updateStatus, { isLoading }] =
-    useUpdateSellerOfferStatusMutation()
+  const [updateStatus, { isLoading }] = useUpdateSellerOfferStatusMutation()
   const [deleteOffer, { isLoading: isDeleting }] =
     useDeleteSellerOfferMutation()
 
   const { action, resetAction, itemId, extraState } = useModalContext()
 
   const isConfirmationAction =
-    action === "activate" ||
-    action === "pause" ||
-    action === "delete"
+    action === "activate" || action === "pause" || action === "delete"
 
   const handleConfirm = async () => {
     try {

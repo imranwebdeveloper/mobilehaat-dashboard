@@ -70,10 +70,12 @@ const TableHeader = () => {
               if (value === "all") {
                 setQuery({
                   role: undefined,
+                  page: 1,
                 })
               } else {
                 setQuery({
                   role: value,
+                  page: 1,
                 })
               }
             }}
@@ -93,10 +95,12 @@ const TableHeader = () => {
               if (value === "all") {
                 setQuery({
                   is_active: undefined,
+                  page: 1,
                 })
               } else {
                 setQuery({
                   is_active: value === "Active" ? true : false,
+                  page: 1,
                 })
               }
             }}

@@ -26,6 +26,30 @@ export interface ISellerOfferVariant {
   unofficial_price?: number
 }
 
+/** An upcoming phone that shops already sell. */
+export interface IUpcomingPhoneOffers {
+  _id: string
+  title: string
+  slug: string
+  bd_status: string
+  approximate_price_bd?: number
+  thumbnail?: { url?: string } | null
+  offers: {
+    _id: string
+    seller_id: {
+      _id: string
+      store_name: string
+      slug: string
+      phone: string
+      address?: { address_line?: string }
+    }
+    variant_id: { _id: string; ram: number; storage: number } | null
+    price: number
+    stock: number
+    createdAt: string
+  }[]
+}
+
 export interface ISellerOffer {
   _id: string
   seller_id: ISellerOfferSeller
@@ -35,6 +59,8 @@ export interface ISellerOffer {
   currency: string
   stock: number
   status: SellerOfferStatus
+  /** The seller cannot turn it on again. */
+  paused_by_admin?: boolean
   expiresAt: string | null
   createdAt: string
   updatedAt: string

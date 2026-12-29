@@ -19,7 +19,9 @@ const ProviderWrapper = ({
   siteSettings: SiteSettings
 }) => {
   return (
-    <SessionProvider>
+    // No refetch on focus: it writes the cookie again and could put back tokens
+    // that reduxApiConfig.ts is replacing at that moment.
+    <SessionProvider refetchOnWindowFocus={false}>
       <NextThemesProvider
         attribute="class"
         defaultTheme="system"

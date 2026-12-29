@@ -62,6 +62,41 @@ const syncSessionCookie = async (
   }
 }
 
+/** The session as the cookie has it now, shared by all tabs. */
+const readSessionCookie = async (): Promise<AuthUser | null> => {
+  try {
+    const response = await fetch("/api/auth/session", { cache: "no-store" })
+    const session = (await response.json()) as Partial<AuthUser> | null
+    return session?.access_token && session.refresh_token
+      ? (session as AuthUser)
+      : null
+  } catch {
+    return null
+  }
+}
+
+/** Only the tokens change: the user in the store may be newer by now. */
+const saveTokens = (
+  api: BaseQueryApi,
+  access_token: string,
+  refresh_token?: string
+) => {
+  const auth = (api.getState() as RootState).global.auth
+  if (auth) api.dispatch(login({ ...auth, access_token, refresh_token }))
+}
+
+const isExpired = (accessToken: string) => {
+  try {
+    const payload = accessToken
+      .split(".")[1]
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+    return JSON.parse(atob(payload)).exp * 1000 <= Date.now()
+  } catch {
+    return true
+  }
+}
+
 const is401 = (result: { error?: unknown }) =>
   typeof result.error === "object" &&
   result.error !== null &&
@@ -81,33 +116,43 @@ function refreshAuth(
 ): Promise<RefreshOutcome> {
   if (refreshInFlight) return refreshInFlight
 
-  const auth = (api.getState() as RootState).global.auth
-
   refreshInFlight = (async (): Promise<RefreshOutcome> => {
+    const auth = (api.getState() as RootState).global.auth
     if (!auth?.refresh_token) return "invalid"
+
+    // Another tab may have renewed the session already: the cookie then holds
+    // newer tokens than this tab, and this tab's refresh token is used up.
+    const saved = await readSessionCookie()
+    const current = saved?.id === auth.id ? saved : auth
+    if (
+      current.access_token !== auth.access_token &&
+      !isExpired(current.access_token)
+    ) {
+      saveTokens(api, current.access_token, current.refresh_token)
+      return "refreshed"
+    }
 
     const refreshResult = await rawBaseQuery(
       {
         url: "/auth/refresh",
         method: "POST",
-        body: { refresh_token: auth.refresh_token },
+        body: { refresh_token: current.refresh_token },
       },
       api,
       extraOptions
     )
 
-    const data = (refreshResult.data as { data?: AuthUser } | undefined)?.data
-    if (data?.access_token && data?.refresh_token && data?.user?._id) {
-      api.dispatch(
-        login({
-          id: data.user._id,
-          access_token: data.access_token,
-          refresh_token: data.refresh_token,
-          user: data.user,
-        })
-      )
+    // The backend answers with the tokens only; the user stays as it is.
+    const data = (
+      refreshResult.data as
+        | { data?: { access_token?: string; refresh_token?: string } }
+        | undefined
+    )?.data
+    if (data?.access_token && data?.refresh_token) {
+      const { access_token, refresh_token } = data
+      saveTokens(api, access_token, refresh_token)
       // Persist the rotated pair so a reload reseeds from the session cookie.
-      await syncSessionCookie(data.access_token, data.refresh_token)
+      await syncSessionCookie(access_token, refresh_token)
       return "refreshed"
     }
 

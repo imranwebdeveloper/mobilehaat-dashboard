@@ -59,6 +59,8 @@ export interface ISellerOffer {
   currency: string
   stock: number
   status: SellerOfferStatus
+  /** The seller cannot turn it on again. */
+  paused_by_admin?: boolean
   expiresAt: string | null
   createdAt: string
   updatedAt: string

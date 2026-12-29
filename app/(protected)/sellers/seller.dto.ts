@@ -16,10 +16,16 @@ const coordString = z
 
 export const sellerInfoSchema = (isEdit = false) =>
   z.object({
-    store_name: z.string().min(1, "Store name is required").max(100),
-    owner_name: z.string().min(1, "Owner name is required").max(100),
-    description: z.string().optional().default(""),
-    phone: z.string().min(1, "Phone is required").max(30),
+    store_name: z.string().trim().min(1, "Store name is required").max(100),
+    owner_name: z.string().trim().min(1, "Owner name is required").max(100),
+    description: z.string().max(2000).optional().default(""),
+    phone: z
+      .string()
+      .max(30)
+      .refine(
+        (value) => value.replace(/\D/g, "").length >= 11,
+        "Enter the full number, for example 01712345678"
+      ),
     email: z.string().email("Valid email is required").max(120),
     alternate_phone: z.string().optional().default(""),
     business_type: z

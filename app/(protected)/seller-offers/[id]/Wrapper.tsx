@@ -101,7 +101,7 @@ const DetailContent = () => {
 
       {/* Offer hero */}
       <Card>
-        <div className="flex flex-col gap-5 px-6 pb-6 pt-6">
+        <div className="flex flex-col gap-5 px-6 pt-6 pb-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="min-w-0">
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -127,6 +127,11 @@ const DetailContent = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={offer.status} />
+            {offer.paused_by_admin && (
+              <span className="text-sm text-muted-foreground">
+                By an admin. The seller cannot turn it on again.
+              </span>
+            )}
           </div>
         </div>
       </Card>
@@ -146,14 +151,20 @@ const DetailContent = () => {
                 label="Seller Price"
                 value={formatBDT(offer.price)}
               />
-              <DetailRow icon={TagIcon} label="Currency" value={offer.currency} />
+              <DetailRow
+                icon={TagIcon}
+                label="Currency"
+                value={offer.currency}
+              />
               <DetailRow
                 icon={PackageIcon}
                 label="Stock"
-                value={offer.stock === 0 ? "Out of stock" : offer.stock.toString()}
+                value={
+                  offer.stock === 0 ? "Out of stock" : offer.stock.toString()
+                }
                 badge={
                   offer.stock === 0 ? (
-                    <span className="text-xs text-amber-600 font-medium">
+                    <span className="text-xs font-medium text-amber-600">
                       Out of stock
                     </span>
                   ) : undefined
